@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="night">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>航班助手 · 原型</title>
+<script>try{var _t=localStorage.getItem('flighthelper.theme');if(_t)document.documentElement.setAttribute('data-theme',_t);}catch(e){}</script>
+<style>
+/* ============ 主题 ============ */
+[data-theme="night"]{
+  --bg:#0a101c; --surface:#0f1828; --card:#15213a; --line:#1f2d47;
+  --text:#e9effd; --sub:#8296b8; --accent:#3b82f6; --soft:rgba(59,130,246,.16);
+  --on-accent:#fff; --shadow:0 2px 10px rgba(0,0,0,.2); --danger:#ff6b6b;
+}
+[data-theme="obsidian"]{
+  --bg:#060708; --surface:#0a0c0f; --card:#12151a; --line:#1e232b;
+  --text:#eef1f5; --sub:#7b8694; --accent:#22d3a6; --soft:rgba(34,211,166,.14);
+  --on-accent:#04150f; --shadow:0 2px 10px rgba(0,0,0,.35); --danger:#ff6b6b;
+}
+[data-theme="dawn"]{
+  --bg:#f4f6fb; --surface:#ffffff; --card:#ffffff; --line:#dde4f2;
+  --text:#111a2e; --sub:#78849c; --accent:#2f6bff; --soft:rgba(47,107,255,.11);
+  --on-accent:#fff; --shadow:0 1px 3px rgba(24,40,80,.05),0 6px 18px rgba(24,40,80,.07); --danger:#e5484d;
+}
+[data-theme="sunset"]{
+  --bg:#fdf6ee; --surface:#fffaf4; --card:#fffaf4; --line:#ecdccb;
+  --text:#241a14; --sub:#9c8878; --accent:#ef6236; --soft:rgba(239,98,54,.13);
+  --on-accent:#fff; --shadow:0 1px 3px rgba(90,50,20,.05),0 6px 18px rgba(90,50,20,.07); --danger:#d93a3a;
+}
+[data-theme="forest"]{
+  --bg:#0a1410; --surface:#0e1b15; --card:#13241c; --line:#1e3428;
+  --text:#e6f2ea; --sub:#7d9b8b; --accent:#4ade80; --soft:rgba(74,222,128,.13);
+  --on-accent:#04150a; --shadow:0 2px 10px rgba(0,0,0,.25); --danger:#ff6b6b;
+}
+[data-theme="violet"]{
+  --bg:#0f0b18; --surface:#150f22; --card:#1c1430; --line:#2b2044;
+  --text:#efe8ff; --sub:#9a8bb8; --accent:#a855f7; --soft:rgba(168,85,247,.16);
+  --on-accent:#fff; --shadow:0 2px 10px rgba(0,0,0,.3); --danger:#ff6b6b;
+}
+[data-theme="coral"]{
+  --bg:#fff5f6; --surface:#ffffff; --card:#ffffff; --line:#f7dde1;
+  --text:#2a1418; --sub:#a4808a; --accent:#f43f5e; --soft:rgba(244,63,94,.12);
+  --on-accent:#fff; --shadow:0 1px 3px rgba(90,20,40,.05),0 6px 18px rgba(90,20,40,.07); --danger:#d93a3a;
+}
+[data-theme="teal"]{
+  --bg:#06171a; --surface:#0d2429; --card:#0d2429; --line:#17383e;
+  --text:#e3f5f5; --sub:#6e9aa0; --accent:#2dd4bf; --soft:rgba(45,212,191,.15);
+  --on-accent:#03201f; --shadow:0 2px 10px rgba(0,0,0,.25); --danger:#ff6b6b;
+}
+[data-theme="amber"]{
+  --bg:#14100a; --surface:#221a0f; --card:#221a0f; --line:#3a2c18;
+  --text:#f7eddc; --sub:#a08a66; --accent:#f5a524; --soft:rgba(245,165,36,.15);
+  --on-accent:#1a1102; --shadow:0 2px 10px rgba(0,0,0,.3); --danger:#ff6b6b;
+}
+[data-theme="mist"]{
+  --bg:#f2f3f5; --surface:#ffffff; --card:#ffffff; --line:#e0e3e8;
+  --text:#1a1d23; --sub:#767c88; --accent:#475569; --soft:rgba(71,85,105,.11);
+  --on-accent:#fff; --shadow:0 1px 3px rgba(20,25,40,.05),0 6px 18px rgba(20,25,40,.06); --danger:#d93a3a;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  background:#141518;
+  background-image:radial-gradient(circle at 50% 0%, #22242a 0%, #0e0f12 60%);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;color:#fff;
+}
+.stage{display:flex;flex-direction:column;align-items:center;gap:18px;transform-origin:center}
+.brand{font-size:13px;letter-spacing:.5px;color:#5d616b;font-weight:500}
+.brand b{color:#8d929c;font-weight:600}
+
+/* ============ 手机外壳 ============ */
+.phone{
+  width:390px;height:844px;border-radius:52px;position:relative;overflow:hidden;
+  background:var(--bg);
+  box-shadow:
+    0 0 0 11px #202024,
+    0 0 0 13px #33333a,
+    0 40px 90px -20px rgba(0,0,0,.85),
+    0 0 80px -10px rgba(80,120,255,.12);
+  transition:background .35s ease;
+  display:flex;flex-direction:column;
+}
+.notch{
+  position:absolute;top:12px;left:50%;transform:translateX(-50%);
+  width:112px;height:30px;border-radius:16px;background:#000;z-index:30;
+}
+.statusbar{
+  height:52px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;
+  padding:0 26px 6px;font-size:13px;font-weight:600;color:var(--text);
+  letter-spacing:.3px;z-index:20;position:relative;transition:color .35s;
+}
+.statusbar .icons{display:flex;align-items:center;gap:5px}
+
+.app{
+  flex:1;overflow-y:auto;overflow-x:hidden;padding:4px 20px 0;
+  scrollbar-width:none;transition:background .35s;
+  display:flex;flex-direction:column;
+}
+.app::-webkit-scrollbar{display:none}
+
+/* ============ 顶栏 ============ */
+.topbar{display:flex;align-items:center;justify-content:space-between;height:52px;flex:none}
+.title{font-size:22px;font-weight:700;color:var(--text);letter-spacing:.5px;transition:color .35s}
+.title small{font-size:11px;font-weight:500;color:var(--sub);margin-left:8px;letter-spacing:1px}
+.iconbtn{
+  width:38px;height:38px;border-radius:13px;border:1px solid var(--line);
+  background:var(--card);display:grid;place-items:center;cursor:pointer;
+  transition:all .2s;box-shadow:var(--shadow);
+}
+.iconbtn:active{transform:scale(.92)}
+.iconbtn svg{width:18px;height:18px;stroke:var(--accent);fill:none;stroke-width:1.8;transition:stroke .35s}
+
+/* ============ 月份导航 ============ */
+.monthbar{display:flex;align-items:center;gap:6px;height:46px;flex:none}
+.mtitle{font-size:16.5px;font-weight:600;color:var(--text);min-width:110px;transition:color .35s}
+.nav{
+  width:30px;height:30px;border-radius:10px;border:none;background:transparent;
+  color:var(--sub);font-size:19px;line-height:1;cursor:pointer;display:grid;place-items:center;
+  transition:.2s;padding-bottom:2px;
+}
+.nav:hover{background:var(--soft);color:var(--accent)}
+.nav:active{transform:scale(.9)}
+.todaybtn{
+  margin-left:auto;height:29px;padding:0 13px;border-radius:15px;cursor:pointer;
+  border:1px solid var(--line);background:var(--card);color:var(--sub);
+  font-size:12.5px;font-weight:600;transition:.2s;
+}
+.todaybtn:active{transform:scale(.94)}
+.todaybtn.on{background:var(--soft);border-color:transparent;color:var(--accent)}
+
+/* ============ 星期头 ============ */
+.weekhead{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;padding:2px 0 8px;flex:none}
+.weekhead span{
+  text-align:center;font-size:11.5px;font-weight:600;color:var(--sub);
+  letter-spacing:.5px;opacity:.8;transition:color .35s;
+}
+.weekhead span:last-child,.weekhead span:nth-child(6){opacity:.55}
+
+/* ============ 日历 ============ */
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;flex:none}
+.day{
+  height:54px;border-radius:15px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:1px;cursor:pointer;
+  user-select:none;-webkit-user-select:none;position:relative;
+  transition:background .18s, transform .12s;
+}
+.day .n{font-size:15.5px;font-weight:500;color:var(--text);line-height:1.1;font-variant-numeric:tabular-nums;transition:color .35s}
+.day .c{font-size:10px;font-weight:700;color:var(--accent);letter-spacing:.3px;height:11px;opacity:0;transition:.2s}
+.day.has .c{opacity:1}
+.day.has{background:var(--soft)}
+.day.has .n{color:var(--accent);font-weight:700}
+.day:active{transform:scale(.91)}
+.day.empty{pointer-events:none}
+.day.today{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.day.today .n{font-weight:700}
+
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.18)}100%{transform:scale(1)}}
+.day.pop{animation:pop .22s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-2.5px)}75%{transform:translateX(2.5px)}}
+.day.shake{animation:shake .22s ease}
+
+.float{
+  position:absolute;top:4px;left:50%;transform:translateX(-50%);
+  font-size:12px;font-weight:800;pointer-events:none;
+  animation:fly .7s ease-out forwards;
+}
+@keyframes fly{
+  0%{opacity:0;transform:translate(-50%,6px) scale(.8)}
+  25%{opacity:1;transform:translate(-50%,-2px) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-22px) scale(1)}
+}
+
+.hint{
+  text-align:center;font-size:11px;color:var(--sub);opacity:.65;
+  padding:12px 0 4px;flex:none;letter-spacing:.3px;
+}
+
+/* ============ 统计 ============ */
+.stats{flex:none;padding-top:12px;margin-top:auto}
+.sec-title{
+  font-size:12px;font-weight:700;color:var(--sub);letter-spacing:1.5px;
+  text-transform:uppercase;padding:0 2px 10px;opacity:.85;
+}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:17px;
+  padding:13px 14px 12px;position:relative;overflow:hidden;
+  box-shadow:var(--shadow);transition:background .35s,border-color .35s;
+}
+.card .v{font-size:24px;font-weight:750;color:var(--text);line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.card .v em{font-size:12px;font-weight:600;font-style:normal;color:var(--sub);margin-left:3px}
+.card .k{font-size:11.5px;color:var(--sub);margin-top:5px;font-weight:500;letter-spacing:.2px}
+.card.hi{background:var(--soft);border-color:transparent}
+.card.hi .v{color:var(--accent)}
+.card.hi .k{color:var(--accent);opacity:.75}
+
+.home{
+  flex:none;height:22px;display:grid;place-items:center;
+}
+.home i{width:126px;height:5px;border-radius:3px;background:var(--text);opacity:.22;display:block}
+
+/* ============ 主题面板 ============ */
+.mask{
+  position:absolute;inset:0;background:rgba(0,0,0,.5);z-index:40;
+  opacity:0;pointer-events:none;transition:opacity .28s;backdrop-filter:blur(2px);
+}
+.mask.on{opacity:1;pointer-events:auto}
+.sheet{
+  position:absolute;left:0;right:0;bottom:0;z-index:50;
+  background:var(--surface);border-radius:26px 26px 0 0;
+  padding:10px 20px 26px;transform:translateY(102%);
+  transition:transform .34s cubic-bezier(.32,.72,0,1),background .35s;
+  box-shadow:0 -10px 40px rgba(0,0,0,.35);
+}
+.sheet.on{transform:translateY(0)}
+.sheet .bar{width:36px;height:4px;border-radius:2px;background:var(--sub);opacity:.35;margin:0 auto 16px}
+.sheet h3{font-size:16px;font-weight:700;color:var(--text);margin-bottom:14px}
+.tlist{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.titem{
+  display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;
+  border:1.5px solid var(--line);background:var(--card);cursor:pointer;transition:.18s;
+}
+.titem:active{transform:scale(.96)}
+.titem.on{border-color:var(--accent);background:var(--soft)}
+.dot{width:22px;height:22px;border-radius:8px;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.titem span{font-size:13px;font-weight:600;color:var(--text)}
+.titem svg{width:15px;height:15px;margin-left:auto;stroke:var(--accent);fill:none;stroke-width:2.6;opacity:0;transition:.2s}
+.titem.on svg{opacity:1}
+
+@media (max-height:920px){
+  .brand{display:none}
+}
+@media (max-width:520px){
+  body{background:var(--bg)}
+  .stage{transform:none!important;width:100%;height:100%;gap:0}
+  .brand{display:none}
+  .phone{width:100%;height:100%;border-radius:0;box-shadow:none}
+  .notch{display:none}
+  .statusbar{height:34px}
+}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="brand">航班助手 · <b>FlightLog</b>　原型 v0.1</div>
+
+  <div class="phone">
+    <div class="notch"></div>
+
+    <div class="statusbar">
+      <span id="clock">9:41</span>
+      <div class="icons">
+        <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1" opacity=".35"/></svg>
+        <svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 4.2a10 10 0 0 1 14 0M3.6 6.8a6.3 6.3 0 0 1 8.8 0M6.3 9.3a2.6 2.6 0 0 1 3.4 0"/></svg>
+        <svg width="24" height="11" viewBox="0 0 24 11"><rect x="0.5" y="0.5" width="20" height="10" rx="3" fill="none" stroke="currentColor" opacity=".45"/><rect x="2.5" y="2.5" width="14" height="6" rx="1.6" fill="currentColor"/><path d="M22.5 3.8v3.4a2 2 0 0 0 0-3.4z" fill="currentColor" opacity=".45"/></svg>
+      </div>
+    </div>
+
+    <div class="app">
+      <div class="topbar">
+        <div class="title">航班助手<small>FLIGHTLOG</small></div>
+        <div class="iconbtn" id="themeBtn">
+          <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.7 1.7-1.6 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4-4-7.4-9-7.4z"/><circle cx="7.5" cy="11.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="10.5" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="8" r="1.2" fill="currentColor" stroke="none"/></svg>
+        </div>
+      </div>
+
+      <div class="monthbar">
+        <button class="nav" id="prev">‹</button>
+        <div class="mtitle" id="mtitle">2026年12月</div>
+        <button class="nav" id="next">›</button>
+        <button class="todaybtn" id="todayBtn">今天</button>
+      </div>
+
+      <div class="weekhead">
+        <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+      </div>
+
+      <div class="grid" id="grid"></div>
+
+      <div class="hint">轻点日期 +1　·　长按日期 −1</div>
+
+      <section class="stats">
+        <div class="sec-title">飞行统计</div>
+        <div class="cards" id="cards"></div>
+      </section>
+    </div>
+
+    <div class="home"><i></i></div>
+
+    <div class="mask" id="mask"></div>
+    <div class="sheet" id="sheet">
+      <div class="bar"></div>
+      <h3>选择主题</h3>
+      <div class="tlist" id="tlist"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ 数据 ============ */
+const THEMES = [
+  {id:'night',    name:'极夜蓝', c:'#3b82f6', bg:'#0a101c'},
+  {id:'obsidian', name:'曜石黑', c:'#22d3a6', bg:'#060708'},
+  {id:'dawn',     name:'晨雾白', c:'#2f6bff', bg:'#f4f6fb'},
+  {id:'sunset',   name:'落日橙', c:'#ef6236', bg:'#fdf6ee'},
+  {id:'forest',   name:'深林绿', c:'#4ade80', bg:'#0a1410'},
+  {id:'violet',   name:'紫霞',   c:'#a855f7', bg:'#0f0b18'},
+  {id:'coral',    name:'珊瑚粉', c:'#f43f5e', bg:'#fff5f6'},
+  {id:'teal',     name:'深海青', c:'#2dd4bf', bg:'#06171a'},
+  {id:'amber',    name:'琥珀金', c:'#f5a524', bg:'#14100a'},
+  {id:'mist',     name:'晨雾灰', c:'#475569', bg:'#f2f3f5'},
+];
+
+const SEED = {
+  '2026-12': {1:2, 2:1},
+  '2026-11': {3:1,5:2,8:1,11:1,14:2,19:1,23:1,26:1,29:2},
+  '2026-10': {2:1,7:1,13:2,20:1,25:1,30:1},
+  '2026-09': {4:1,9:1,16:1,22:2,28:1},
+  '2026-08': {1:1,6:2,12:1,18:1,24:1},
+  '2026-07': {3:1,10:1,17:1,25:2},
+  '2026-06': {5:1,12:1,20:1,27:1},
+  '2026-05': {2:1,9:1,15:1,21:1,28:1},
+  '2026-04': {7:1,14:1,22:1,29:1},
+  '2026-03': {3:1,11:1,19:1,26:1},
+  '2026-02': {6:1,13:1,20:1,25:1},
+  '2026-01': {8:1,15:1,22:1,29:1},
+};
+
+const STORE_KEY = 'flighthelper.demo.v1';
+let DATA = load();
+
+function load(){
+  try{
+    const s = localStorage.getItem(STORE_KEY);
+    if(s) return JSON.parse(s);
+  }catch(e){}
+  const d = {};
+  for(const mk in SEED) for(const day in SEED[mk]) d[mk + '-' + String(day).padStart(2,'0')] = SEED[mk][day];
+  return d;
+}
+function save(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(DATA)); }catch(e){}
+}
+
+/* ============ 状态 ============ */
+const NOW = new Date();
+let viewY = NOW.getFullYear();
+let viewM = NOW.getMonth();   // 0-11
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,'0');
+const dkey = (y,m,d) => y + '-' + pad(m+1) + '-' + pad(d);
+
+/* ============ 渲染日历 ============ */
+function renderCalendar(){
+  $('mtitle').textContent = viewY + '年' + (viewM+1) + '月';
+  const grid = $('grid');
+  grid.innerHTML = '';
+
+  const first = new Date(viewY, viewM, 1);
+  const lead = (first.getDay() + 6) % 7;         // 周一为首
+  const days = new Date(viewY, viewM+1, 0).getDate();
+
+  const todayK = dkey(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
+
+  for(let i=0;i<lead;i++){
+    const e = document.createElement('div');
+    e.className = 'day empty';
+    grid.appendChild(e);
+  }
+
+  for(let d=1; d<=days; d++){
+    const k = dkey(viewY, viewM, d);
+    const n = DATA[k] || 0;
+    const el = document.createElement('div');
+    el.className = 'day' + (n>0?' has':'') + (k===todayK?' today':'');
+    el.dataset.k = k;
+    el.innerHTML = '<span class="n">'+d+'</span><span class="c">'+(n>0?'×'+n:'')+'</span>';
+    bindDay(el, k);
+    grid.appendChild(el);
+  }
+
+  const tail = (7 - ((lead + days) % 7)) % 7;
+  for(let i=0;i<tail;i++){
+    const e = document.createElement('div');
+    e.className = 'day empty';
+    grid.appendChild(e);
+  }
+
+  $('todayBtn').classList.toggle('on', viewY===NOW.getFullYear() && viewM===NOW.getMonth());
+}
+
+/* ============ 交互：点击 +1 / 长按 -1 ============ */
+function bindDay(el, k){
+  let timer = null, longFired = false;
+
+  const start = e => {
+    longFired = false;
+    el.setPointerCapture && e.pointerId!=null && el.setPointerCapture(e.pointerId);
+    timer = setTimeout(() => {
+      longFired = true;
+      change(k, -1, el);
+    }, 520);
+  };
+  const cancel = () => { clearTimeout(timer); timer = null; };
+
+  el.addEventListener('pointerdown', start);
+  el.addEventListener('pointerup', cancel);
+  el.addEventListener('pointercancel', cancel);
+  el.addEventListener('pointerleave', cancel);
+  el.addEventListener('contextmenu', e => e.preventDefault());
+
+  el.addEventListener('click', () => {
+    if(longFired){ longFired = false; return; }
+    change(k, +1, el);
+  });
+}
+
+function change(k, delta, el){
+  const cur = DATA[k] || 0;
+  const next = Math.max(0, cur + delta);
+  if(next === cur) {
+    el.classList.remove('shake');
+    void el.offsetWidth;
+    el.classList.add('shake');
+    return;
+  }
+  if(next === 0) delete DATA[k]; else DATA[k] = next;
+  save();
+
+  // 局部更新
+  const c = el.querySelector('.c');
+  const n = next;
+  el.classList.toggle('has', n>0);
+  c.textContent = n>0 ? '×'+n : '';
+
+  el.classList.remove('pop','shake');
+  void el.offsetWidth;
+  el.classList.add(delta>0 ? 'pop' : 'shake');
+
+  // 飘字
+  const f = document.createElement('span');
+  f.className = 'float';
+  f.textContent = delta>0 ? '+1' : '−1';
+  f.style.color = delta>0 ? 'var(--accent)' : 'var(--danger)';
+  el.appendChild(f);
+  setTimeout(()=>f.remove(), 700);
+
+  renderStats();
+}
+
+/* ============ 统计 ============ */
+function renderStats(){
+  const y = NOW.getFullYear(), m = NOW.getMonth(), d = NOW.getDate();
+  const dow = (NOW.getDay()+6)%7;                    // 周一=0
+  const monday = new Date(y, m, d - dow);
+
+  let week=0, month=0, year=0, last=null;
+
+  for(const k in DATA){
+    const [ky,km,kd] = k.split('-').map(Number);
+    const cnt = DATA[k];
+    const dt = new Date(ky, km-1, kd);
+
+    if(ky === y) year += cnt;
+    if(ky === y && km-1 === m) month += cnt;
+    if(dt >= monday) week += cnt;
+
+    if(dt <= NOW && (!last || dt > last)) last = dt;
+  }
+
+  let lastTxt = '—', lastUnit = '';
+  if(last){
+    const diff = Math.floor((new Date(y,m,d) - last) / 86400000);
+    if(diff === 0){ lastTxt = '今天'; lastUnit = ''; }
+    else { lastTxt = String(diff); lastUnit = '天前'; }
+  }
+
+  $('cards').innerHTML = `
+    <div class="card hi"><div class="v">${week}<em>次</em></div><div class="k">本周起飞</div></div>
+    <div class="card"><div class="v">${month}<em>次</em></div><div class="k">本月起飞</div></div>
+    <div class="card"><div class="v">${year}<em>次</em></div><div class="k">本年起飞</div></div>
+    <div class="card"><div class="v">${lastTxt}<em>${lastUnit}</em></div><div class="k">距上次起飞</div></div>
+  `;
+}
+
+/* ============ 主题 ============ */
+function applyTheme(id){
+  document.documentElement.setAttribute('data-theme', id);
+  try{ localStorage.setItem('flighthelper.theme', id); }catch(e){}
+  document.querySelectorAll('.titem').forEach(t=>{
+    t.classList.toggle('on', t.dataset.id === id);
+  });
+}
+
+function renderThemes(){
+  const cur = document.documentElement.getAttribute('data-theme');
+  $('tlist').innerHTML = THEMES.map(t=>`
+    <div class="titem${t.id===cur?' on':''}" data-id="${t.id}">
+      <i class="dot" style="background:linear-gradient(135deg, ${t.c}, ${t.bg} 85%)"></i>
+      <span>${t.name}</span>
+      <svg viewBox="0 0 24 24"><polyline points="4,12 9,17 20,6"/></svg>
+    </div>
+  `).join('');
+  $('tlist').querySelectorAll('.titem').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      applyTheme(el.dataset.id);
+      setTimeout(closeSheet, 180);
+    });
+  });
+}
+
+function openSheet(){ $('mask').classList.add('on'); $('sheet').classList.add('on'); }
+function closeSheet(){ $('mask').classList.remove('on'); $('sheet').classList.remove('on'); }
+
+/* ============ 事件 ============ */
+$('prev').onclick = ()=>{ viewM--; if(viewM<0){viewM=11;viewY--;} renderCalendar(); };
+$('next').onclick = ()=>{ viewM++; if(viewM>11){viewM=0;viewY++;} renderCalendar(); };
+$('todayBtn').onclick = ()=>{ viewY=NOW.getFullYear(); viewM=NOW.getMonth(); renderCalendar(); };
+$('themeBtn').onclick = openSheet;
+$('mask').onclick = closeSheet;
+
+/* ============ 时钟 & 适配 ============ */
+function tick(){
+  const d = new Date();
+  $('clock').textContent = d.getHours() + ':' + pad(d.getMinutes());
+}
+setInterval(tick, 20000); tick();
+
+function fit(){
+  const stage = $('stage');
+  if(window.innerWidth <= 520){ stage.style.transform = 'none'; return; }
+  const s = Math.min(1, (window.innerHeight - 60) / 900);
+  stage.style.transform = 'scale(' + s + ')';
+}
+window.addEventListener('resize', fit);
+fit();
+
+/* ============ 启动 ============ */
+applyTheme((()=>{ try{ return localStorage.getItem('flighthelper.theme') || 'night'; }catch(e){ return 'night'; } })());
+renderThemes();
+renderCalendar();
+renderStats();
+</script>
+</body>
+</html>

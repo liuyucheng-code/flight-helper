@@ -1,0 +1,22 @@
+# ---- 构建产物 ----
+/build/
+
+# ---- 签名密钥：绝对不要提交 ----
+/keys/
+*.jks
+*.keystore
+*.idsig
+
+# ---- 本地 Android SDK（约 577 MB）----
+/sdk/
+
+# ---- 工作区数据 ----
+/.workbuddy/
+
+# ---- 打包好的 APK，走 GitHub Releases 发布，不进仓库 ----
+/*.apk
+
+# ---- 系统垃圾 ----
+.DS_Store
+Thumbs.db
+desktop.ini
